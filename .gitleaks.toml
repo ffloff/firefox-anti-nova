@@ -1,0 +1,11 @@
+# gitleaks config: default rules + project allowlist
+title = "repo gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "project allowlist"
+paths = [
+  '''\.gitleaks\.toml$''',
+]

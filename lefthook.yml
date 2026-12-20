@@ -1,0 +1,9 @@
+# Local checks before each commit. Install once per clone: lefthook install
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      run: gitleaks protect --staged --redact --verbose
+    shellcheck:
+      glob: "*.sh"
+      run: shellcheck {staged_files}

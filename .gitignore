@@ -1,0 +1,9 @@
+# secrets and local files: never commit
+.env
+*.env
+*.key
+*.pem
+secrets*
+.lefthook-local.yml
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+# PR checks. Only runs once a Forgejo Actions runner exists (repo setting: Actions on).
+name: checks
+on:
+  pull_request:
+jobs:
+  checks:
+    runs-on: docker
+    steps:
+      - uses: actions/checkout@v4
+      - name: secrets
+        run: |
+          apt-get update -qq && apt-get install -y -qq shellcheck >/dev/null
+          find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 -r shellcheck
