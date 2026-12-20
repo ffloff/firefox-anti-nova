@@ -1,4 +1,4 @@
-"""End-to-end test of Anti-Nova.cmd on a copied Firefox. Needs Windows, Firefox and Python 3.8+.
+"""End-to-end test of Anti-Nova.ps1 on a copied Firefox. Needs Windows, Firefox and Python 3.8+.
 
 python tests/test_installer.py
 """
@@ -148,13 +148,21 @@ class InstallerTest(unittest.TestCase):
         self.assertIn("encoded AutoConfig", self.install(code=1))
         self.assertIsNone(read(self.cfg))
 
-    def test_installer_works_with_lf_line_endings(self):
-        data = INSTALLER.read_bytes()
-        self.assertEqual(data.count(b"\n"), data.count(b"\r\n"), "the repo copy must be CRLF")
-        lf = self.roaming / "lf.cmd"
-        lf.write_bytes(data.replace(b"\r\n", b"\n"))
-        self.install(installer=lf)
-        self.assertIsNotNone(read(self.cfg))
+    def test_admin_step(self):
+        # The same second window as with UAC, only without the prompt. The folder name has a space and a '.
+        admin = {"ANTINOVA_TEST_ADMIN_STEP": "1"}
+        self.install(env=admin)
+        self.assertEqual(read(self.cfg), read(ROOT / "manual/firefox.cfg").replace(b"\r\n", b"\n"))
+        self.install("-Uninstall", env=admin)
+        self.assertIsNone(read(self.cfg))
+        self.assertIsNone(read(self.js))
+
+    def test_nothing_that_looks_like_malware(self):
+        text = INSTALLER.read_bytes().decode("ascii")
+        for pattern in ("EncodedCommand", "Base64", "WindowStyle", "$env:TEMP", "scriptblock", "Invoke-Expression",
+                        "DownloadString", "WebClient", "Invoke-WebRequest", "http://", "https://", "Bypass"):
+            self.assertNotIn(pattern.lower(), text.lower())
+        self.assertEqual(text.count("\n"), text.count("\r\n"), "the repo copy must be CRLF")
 
 
 if __name__ == "__main__":

@@ -21,9 +21,11 @@ Switches Firefox from the Nova design back to the old one and makes all corners 
 
 ## Install
 
-1. Download [Anti-Nova.cmd](Anti-Nova.cmd). It is the only file you need.
-2. Double-click it. Do not use "Run as administrator": it asks for admin rights itself when needed.
+1. Download [Anti-Nova.ps1](Anti-Nova.ps1). It is the only file you need.
+2. Right-click it and pick "Run with PowerShell" (Windows 11: "Show more options" first). Do not run it as administrator: it asks for admin rights itself when needed.
 3. Restart Firefox.
+
+The script is plain, readable PowerShell. It downloads nothing and only changes the files listed below.
 
 Running it again is safe. On a PC with several Windows users, each user runs it once. Only the first one needs admin rights.
 
@@ -31,12 +33,14 @@ Prefer to do it by hand? See [manual install](docs/manual-install.md).
 
 ## Options
 
+From a PowerShell window in the script's folder:
+
 | Command | Effect |
 |---|---|
-| `Anti-Nova.cmd` | Old design, sharp corners, tab group labels as high as the focused tab |
-| `Anti-Nova.cmd -RoundCorners` | Old design as Mozilla made it, without these changes |
-| `Anti-Nova.cmd -Uninstall` | Removes everything it added |
-| `Anti-Nova.cmd -FirefoxDir 'D:\Apps\Firefox'` | Only this Firefox folder (use single quotes) |
+| `.\Anti-Nova.ps1` | Old design, sharp corners, tab group labels as high as the focused tab |
+| `.\Anti-Nova.ps1 -RoundCorners` | Old design as Mozilla made it, without these changes |
+| `.\Anti-Nova.ps1 -Uninstall` | Removes everything it added |
+| `.\Anti-Nova.ps1 -FirefoxDir 'D:\Apps\Firefox'` | Only this Firefox folder (use single quotes) |
 
 ## What it changes
 
@@ -55,13 +59,13 @@ Details: [how it works](docs/how-it-works.md).
 - The new tab page keeps its Nova look.
 - The Microsoft Store version of Firefox is not supported.
 - On a company PC, check first that changing the Firefox configuration is allowed.
-- Windows may warn about the downloaded script, because it is not signed.
+- Windows may warn about the downloaded script, because it is not signed. On a work PC that blocks scripts, use the [manual install](docs/manual-install.md): the sharp corners need no script and no admin rights.
 
 ## What is in this repo
 
 | Path | What |
 |---|---|
-| `Anti-Nova.cmd` | Installer and uninstaller |
+| `.\Anti-Nova.ps1` | Installer and uninstaller |
 | `manual/` | The same files for a manual install |
 | `docs/` | Documentation and screenshots |
 | `resources/` | Original Firefox stylesheets and measured values, see [resources](resources/README.md) |

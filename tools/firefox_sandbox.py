@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-INSTALLER = ROOT / "Anti-Nova.cmd"
+INSTALLER = ROOT / "Anti-Nova.ps1"
 FIREFOX = Path(os.environ.get("FIREFOX_DIR", r"C:\Program Files\Mozilla Firefox"))
 
 
@@ -35,11 +35,10 @@ def make_profiles(roaming, names, prefs=""):
     return profiles
 
 
-def run_installer(app, roaming, *args, installer=INSTALLER):
-    quoted = "'" + str(app).replace("'", "''") + "'"
+def run_installer(app, roaming, *args, installer=INSTALLER, env=None):
     return subprocess.run(
-        f'cmd /c ""{installer}" -FirefoxDir {quoted} {" ".join(args)}"',
-        env={**os.environ, "APPDATA": str(roaming)}, stdin=subprocess.DEVNULL,
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(installer), "-FirefoxDir", str(app), *args],
+        env={**os.environ, "APPDATA": str(roaming), **(env or {})}, stdin=subprocess.DEVNULL,
         capture_output=True, text=True, errors="replace", timeout=180)
 
 

@@ -1,20 +1,16 @@
-<# :
-@echo off
-setlocal
-set "ANTINOVA_SELF=%~f0"
-powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create([IO.File]::ReadAllText($env:ANTINOVA_SELF))) %*"
-set "ANTINOVA_RC=%ERRORLEVEL%"
-echo.
-pause
-exit /b %ANTINOVA_RC%
-#>
 # Anti-Nova: revert modern slop out of Firefox, stabilizing its status as the
 # best browser out there again. See README.md.
+#
+# Start: right-click > "Run with PowerShell". It only changes local files:
+#   - Firefox folder: firefox.cfg and defaults\pref\autoconfig.js (Nova off)
+#   - your Firefox profiles: chrome\userChrome.css (sharp corners)
+# No downloads, no registry, no services. -Uninstall removes it all again.
 param(
     [switch]$Uninstall,
     [switch]$RoundCorners,      # old design only, keep its rounded corners
     [string[]]$FirefoxDir,      # only this Firefox folder (portable installs)
-    [switch]$SystemOnly         # internal: the part that runs as admin
+    [switch]$SystemOnly,        # internal: the part that runs as admin
+    [string]$SystemDirs         # internal: Firefox folders for that part, split by |
 )
 $ErrorActionPreference = 'Stop'
 $TestedMajor = 162
@@ -179,18 +175,33 @@ function Test-Writable([string]$Dir) {
     try { [IO.File]::WriteAllText($probe, ''); [IO.File]::Delete($probe); $true } catch { $false }
 }
 
+function Get-ScriptPath {
+    # An admin process does not see the user's mapped drive letters: use the network path.
+    $path = $PSCommandPath
+    $drive = Get-PSDrive -Name $path.Substring(0, 1) -PSProvider FileSystem -ErrorAction SilentlyContinue
+    if ($path -match '^[A-Za-z]:' -and $drive -and $drive.DisplayRoot -like '\\*') {
+        $path = $drive.DisplayRoot.TrimEnd('\') + $path.Substring(2)
+    }
+    $path
+}
+
 function Invoke-AsAdmin([string[]]$Dirs) {
-    # Run a temp copy: an admin process often cannot see mapped network drives.
-    $copy = "$env:TEMP\anti-nova-$([guid]::NewGuid()).cmd"
-    [IO.File]::Copy($env:ANTINOVA_SELF, $copy)
-    try {
-        $quote = { "'" + ($args[0] -replace "'", "''") + "'" }
-        $list = ($Dirs | ForEach-Object { & $quote $_ }) -join ','
-        $cmd = "& ([scriptblock]::Create([IO.File]::ReadAllText($(& $quote $copy)))) -SystemOnly -FirefoxDir $list"
-        if ($Uninstall) { $cmd += ' -Uninstall' }
-        $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
-        Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', $enc
-    } finally { Remove-Item -LiteralPath $copy -Force -ErrorAction SilentlyContinue }
+    # Runs this same file again, visibly, with the same execution policy the user started it with.
+    # Windows paths cannot contain " or |, so plain quoting is safe.
+    $arguments = @('-NoProfile', '-ExecutionPolicy', (Get-ExecutionPolicy), '-File', "`"$(Get-ScriptPath)`"",
+        '-SystemOnly', '-SystemDirs', "`"$($Dirs -join '|')`"")
+    if ($Uninstall) { $arguments += '-Uninstall' }
+    $verb = if ($env:ANTINOVA_TEST_ADMIN_STEP) { 'Open' } else { 'RunAs' }   # tests cannot click UAC
+    $p = Start-Process powershell -Verb $verb -Wait -PassThru -ArgumentList $arguments
+    if ($p.ExitCode) { throw "the admin window ended with code $($p.ExitCode)" }
+}
+
+function Exit-AntiNova([int]$Code) {
+    # Keep the window open when started by right-click, so the result can be read.
+    if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected -and -not $SystemOnly) {
+        Write-Host 'Press Enter to close.'; [void][Console]::ReadLine()
+    }
+    exit $Code
 }
 
 # ---------- Profiles: sharp corners ----------
@@ -227,14 +238,15 @@ function Update-Profile([string]$Dir) {
 # ---------- Run ----------
 
 if ($SystemOnly) {
-    foreach ($dir in $FirefoxDir) { Invoke-SystemPlan (Get-SystemPlan $dir) }
+    Write-Host 'Anti-Nova: changing the Firefox program folder'
+    foreach ($dir in $SystemDirs -split '\|') { Write-Host "  $dir"; Invoke-SystemPlan (Get-SystemPlan $dir) }
     exit 0
 }
 
 Write-Host "Anti-Nova $(if ($Uninstall) { 'uninstall' } else { 'install' })`n"
 
 $dirs = @(Get-FirefoxDirs)
-if (-not $dirs) { Write-Host 'No Firefox found. (The Microsoft Store version is not supported.)' -ForegroundColor Red; exit 1 }
+if (-not $dirs) { Write-Host 'No Firefox found. (The Microsoft Store version is not supported.)' -ForegroundColor Red; Exit-AntiNova 1 }
 
 $needAdmin = @(); $planned = @()
 foreach ($dir in $dirs) {
@@ -242,7 +254,7 @@ foreach ($dir in $dirs) {
         $plan = Get-SystemPlan $dir
         if ($plan.Count) {
             $planned += $dir
-            if (Test-Writable $dir) { Invoke-SystemPlan $plan } else { $needAdmin += $dir }
+            if ((Test-Writable $dir) -and -not $env:ANTINOVA_TEST_ADMIN_STEP) { Invoke-SystemPlan $plan } else { $needAdmin += $dir }
         }
     } catch { Write-Host "  $_" -ForegroundColor Red; $Failed = $true }
 }
@@ -272,6 +284,6 @@ foreach ($p in $profiles) {
     catch { Write-Host "  $(Split-Path $p -Leaf)  ->  FAILED: $($_.Exception.Message)" -ForegroundColor Red; $Failed = $true }
 }
 
-if ($Failed) { Write-Host "`nNot everything worked, see above." -ForegroundColor Red; exit 1 }
+if ($Failed) { Write-Host "`nNot everything worked, see above." -ForegroundColor Red; Exit-AntiNova 1 }
 Write-Host "`nDone. Restart Firefox to see it." -ForegroundColor Green
-exit 0
+Exit-AntiNova 0

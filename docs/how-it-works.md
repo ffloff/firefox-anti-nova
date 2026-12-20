@@ -50,4 +50,4 @@ A theme can change colors and images, but no shapes.
 
 - **Admin rights:** only the Firefox folder needs them. The profile part runs as the normal user, so it lands in the right profile.
 - **Updates:** Firefox prepares an update in the folder `updated` and swaps it in on the next start. The installer writes to that folder too, otherwise a waiting update would drop the files.
-- **One file:** `Anti-Nova.cmd` is a batch file and a PowerShell script at once. Batch runs the first lines, PowerShell sees them as a comment.
+- **Admin window:** for the Firefox folder the script starts itself a second time in a visible window, after the UAC prompt, with the same execution policy it was started with.

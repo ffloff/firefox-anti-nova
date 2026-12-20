@@ -1,6 +1,15 @@
 # Manual install
 
-Does the same as `Anti-Nova.cmd`, with the files from [manual/](../manual).
+Does the same as `Anti-Nova.ps1`, with the files from [manual/](../manual). Good for a PC where scripts are blocked: it runs no code.
+
+## Sharp corners only, no admin rights
+
+This part works even on a locked-down PC, Nova stays on:
+
+1. In `about:config`, set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true`.
+2. Follow "Sharp corners" below.
+
+On a work PC, check first that changing the Firefox configuration is allowed. Switching Nova off needs the Firefox program folder, so ask IT for that part.
 
 ## Switch Nova off
 
@@ -24,4 +33,4 @@ Restart Firefox.
 
 ## Undo
 
-Delete the files again, or take the added part out of your own `userChrome.css`. `Anti-Nova.cmd -Uninstall` also cleans up a manual install.
+Delete the files again, or take the added part out of your own `userChrome.css`. `Anti-Nova.ps1 -Uninstall` also cleans up a manual install.

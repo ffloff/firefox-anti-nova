@@ -7,11 +7,11 @@
 
 | Result | Do this |
 |---|---|
-| All green | Set `$TestedMajor` in `Anti-Nova.cmd` and the version in the README |
+| All green | Set `$TestedMajor` in `Anti-Nova.ps1` and the version in the README |
 | "round corners left" | Mozilla added new round parts. The test lists them, add them to the CSS |
 | `nova` is `False`, but it looks like Nova | Mozilla removed the old design, see below |
 
-The CSS is in two places: `Anti-Nova.cmd` and `manual\userChrome.css`. The test fails if they differ.
+The CSS is in two places: `Anti-Nova.ps1` and `manual\userChrome.css`. The test fails if they differ.
 
 ## Compare two versions
 
