@@ -1,0 +1,101 @@
+/* userChrome.css – Firefox 162 (Nova)
+ * 1. Square corners everywhere (design tokens + tab specifics)
+ * 2. Thin vertical separator between horizontal tabs
+ * Needs toolkit.legacyUserProfileCustomizations.stylesheets = true (already set).
+ * Restart Firefox after editing.
+ */
+
+/* ---------- 1. No rounded corners ---------- */
+
+/* Shared design tokens: every radius that derives from these goes square.
+ * --border-radius-circle is left alone so dots/badges stay round. */
+:root {
+  --border-radius-xsmall: 0 !important;
+  --border-radius-small: 0 !important;
+  --border-radius-medium: 0 !important;
+  --border-radius-large: 0 !important;
+  --border-radius-xlarge: 0 !important;
+
+  --tab-border-radius: 0 !important;
+  --tab-group-label-highlight-radius: 0 !important;
+  --toolbarbutton-border-radius: 0 !important;
+  --button-border-radius: 0 !important;
+  --urlbar-border-radius: 0 !important;
+  --urlbarview-border-radius: 0 !important;
+  --urlbarview-row-border-radius: 0 !important;
+  --urlbarview-icon-border-radius: 0 !important;
+  --panel-border-radius: 0 !important;
+  --panel-menuitem-border-radius: 0 !important;
+  --arrowscrollbox-scrollicon-border-radius: 0 !important;
+  --content-area-start-radius: 0 !important;
+  --dialog-border-radius: 0 !important;
+}
+
+/* Tabs, tab group labels, split-view wrappers, close buttons */
+.tab-background,
+.tab-close-button,
+.tab-group-label,
+.tab-group-label-container,
+tab-split-view-wrapper,
+#tabbrowser-tabs tab-split-view-wrapper,
+.tab-context-line,
+.tab-group-line {
+  border-radius: 0 !important;
+}
+
+/* Toolbar buttons, URL bar, popups */
+.toolbarbutton-icon,
+.toolbarbutton-text,
+.toolbarbutton-badge-stack,
+#urlbar,
+#urlbar-background,
+#searchbar,
+.urlbarView,
+.urlbarView-row,
+.urlbarView-row-inner,
+menupopup,
+panel,
+.panel-arrowcontent,
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels,
+.browserContainer,
+.browserStack,
+browser {
+  border-radius: 0 !important;
+}
+
+/* ---------- 2. Tab separators ---------- */
+
+/* Thin line on the right of every horizontal tab, 3px short of the bar's top
+ * and bottom. Drawn as a 1px background strip because borders can't be inset.
+ * Hidden next to the selected tab so the active one reads as a single block. */
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab {
+  background-image: linear-gradient(
+    color-mix(in srgb, currentColor 30%, transparent),
+    color-mix(in srgb, currentColor 30%, transparent)
+  ) !important;
+  background-size: 1px calc(100% - 10px) !important;
+  background-position: right center !important;
+  background-repeat: no-repeat !important;
+}
+
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab[visuallyselected],
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:has(+ .tabbrowser-tab[visuallyselected]) {
+  background-image: none !important;
+}
+
+/* ---------- 3. Lower tab bar ---------- */
+
+/* Nova default: 44px = 6px margin + 32px tab + 6px margin.
+ * Now:          30px = 0px margin + 28px tab + 2px margin
+ * Tab-bar toolbar buttons (new tab, list all tabs) derive their size
+ * from --tab-min-height. */
+#TabsToolbar {
+  --tab-min-height: 30px !important;
+  --tab-margin-block: 1px !important;
+  --tabstrip-min-height: 32px !important;
+}
+
+#tabbrowser-tabs[orient="horizontal"] .tab-background {
+  margin-block: 0 2px !important;
+}

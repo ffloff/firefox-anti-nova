@@ -22,3 +22,8 @@
 *.gz binary
 *.apk binary
 *.jar binary
+
+# raw downloads skip eol conversion, so the installer is stored with CRLF as is
+Anti-Nova.cmd -text
+# original Firefox stylesheets, byte for byte
+resources/firefox-*/** -text

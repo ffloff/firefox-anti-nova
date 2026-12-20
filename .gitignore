@@ -7,3 +7,7 @@ secrets*
 .lefthook-local.yml
 .DS_Store
 Thumbs.db
+
+# full Firefox archives and everything unpacked from them: big, local only
+/raw/
+__pycache__/

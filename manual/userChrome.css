@@ -1,0 +1,37 @@
+/* ===== Sharp corners everywhere ===== */
+
+/* Tokens: these also reach into web components (menu buttons, panels, ...).
+ * 0px, not 0: some of them are used inside calc(). */
+:root, panel, menupopup, panelview, #urlbar, #TabsToolbar, #nav-bar {
+  --border-radius-xsmall: 0px !important;
+  --border-radius-small: 0px !important;
+  --border-radius-medium: 0px !important;
+  --border-radius-large: 0px !important;
+  --border-radius-xlarge: 0px !important;
+  --button-border-radius: 0px !important;
+  --toolbarbutton-border-radius: 0px !important;
+  --tab-border-radius: 0px !important;
+  --tab-group-label-highlight-radius: 0px !important;
+  --popup-border-radius: 0px !important;
+  --panel-border-radius: 0px !important;
+  --panel-menuitem-border-radius: 0px !important;
+  --menuitem-border-radius: 0px !important;
+  --urlbar-border-radius: 0px !important;
+  --urlbar-inner-border-radius: 0px !important;
+  --urlbarview-border-radius: 0px !important;
+}
+
+/* Everything in the browser UI itself (web pages are not affected) */
+*, ::before, ::after,
+panel::part(content), menupopup::part(content) {
+  border-radius: 0 !important;
+}
+
+/* Tab group labels: as high as the focused tab (not for vertical tabs) */
+#tabbrowser-tabs[orient="horizontal"] .tab-group-label {
+  height: var(--tab-min-height) !important;
+  line-height: var(--tab-min-height) !important;
+}
+#tabbrowser-tabs[orient="horizontal"] .tab-group-label-hover-highlight {
+  padding-block: 0 !important;
+}
